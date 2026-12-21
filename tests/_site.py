@@ -13,7 +13,7 @@ class _Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 def make_site(config_js):
-    """Copie l'appli dans un dossier temporaire, remplace config.js et la sert. Renvoie (url, arrêt)."""
+    """Copie l'appli dans un dossier temporaire, remplace config.js et la sert. Renvoie (url, arrêt). arrêt.site : dossier servi."""
     tmp = tempfile.mkdtemp(prefix="revi-site-")
     site = os.path.join(tmp, "site")
     shutil.copytree(ROOT, site, ignore=shutil.ignore_patterns(".git", "tests", "tools", "__pycache__"))
@@ -24,4 +24,5 @@ def make_site(config_js):
     url = f"http://localhost:{httpd.server_address[1]}/"
     def stop():
         httpd.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
+    stop.site = site
     return url, stop

@@ -7,11 +7,22 @@
 // et "folders" (dossiers, y compris vides). Une série appartient à un dossier par son champ texte `folder` (chemin du dossier).
 // Sous-dossiers : le chemin sépare les niveaux par « / » (ex. "Allemand/Verbes" = dossier Verbes rangé dans Allemand).
 
-import { DELETE, inc, deepMerge, uid, ls, isPlainObject } from './util.js';
+import { DELETE, inc, deepMerge, uid, ls, isPlainObject, dayKey, addDays } from './util.js';
 import { APP_VERSION } from './version.js';
 
 export const LS_DATA = 'revi.data.v1';
 const MAX_SESSIONS = 60;
+
+// Rappels espacés : jours d'attente avant chaque rappel. `box` est la position de la carte dans cette liste.
+export const REVIEW_INTERVALS = [1, 3, 7, 16, 35, 90];
+/** Champs d'une carte programmée à l'étape `box` : elle revient dans REVIEW_INTERVALS[box] jours. */
+const scheduled = (box) => ({ box, due: addDays(dayKey(), REVIEW_INTERVALS[box]) });
+/** Une carte qui vient d'être maîtrisée est programmée pour demain ; une carte qui ne l'est plus sort des rappels. */
+const scheduleFor = (lvl) => (lvl >= 2 ? scheduled(0) : { box: DELETE, due: DELETE });
+// Cartes maîtrisées avant les rappels (1.5.0) : étalées à raison de 10 par jour, ou plus pour tenir en 30 jours.
+const SPREAD_PER_DAY = 10, SPREAD_MAX_DAYS = 30;
+
+const nextBox = (ok, box) => (ok ? Math.min(box + 1, REVIEW_INTERVALS.length - 1) : 0);
 
 const emptyData = () => ({ sets: {}, progress: {}, folders: {} });
 const withFolders = (d) => ({ sets: d.sets || {}, progress: d.progress || {}, folders: d.folders || {} });
@@ -99,6 +110,7 @@ export const store = {
       this.state.fromCache = !!meta.fromCache;
       this.state.ready = true;
       this.emit();
+      this.planReviews();
     });
   },
 
@@ -118,6 +130,30 @@ export const store = {
     if ((p.lvl || 0) >= 2) return 2;
     if ((p.lvl || 0) >= 1 || (p.ok || 0) + (p.ko || 0) > 0) return 1;
     return 0;
+  },
+  /**
+   * Rappels de toutes les séries : { due, doneToday, next }.
+   * due : cartes à revoir aujourd'hui, les plus en retard d'abord ([{ setId, card, box, due }]) ;
+   * doneToday : cartes déjà revues aujourd'hui, tous appareils confondus ; next : jour du prochain rappel après aujourd'hui, ou null.
+   */
+  reviews() {
+    const today = dayKey();
+    const due = [];
+    let doneToday = 0, next = null;
+    for (const [setId, set] of Object.entries(this.state.sets)) {
+      const prog = this.progressOf(setId).cards;
+      if (!prog) continue;
+      for (const card of this.cardsOf(set)) {
+        const p = prog[card.id];
+        if (!p) continue;
+        if (p.rev === today) doneToday++;
+        if ((p.lvl || 0) < 2 || !p.due || !card.term.trim() || !card.definition.trim()) continue;
+        if (p.due <= today) due.push({ setId, card, box: p.box || 0, due: p.due });
+        else if (!next || p.due < next) next = p.due;
+      }
+    }
+    due.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.box - b.box));
+    return { due, doneToday, next };
   },
   sessionsOf(setId) {
     const s = this.progressOf(setId).sessions || {};
@@ -366,7 +402,7 @@ export const store = {
   recordAnswer(setId, cardId, ok, lvl) {
     const p = { last: Date.now() };
     p[ok ? 'ok' : 'ko'] = inc(1);
-    if (lvl !== undefined) p.lvl = lvl;
+    if (lvl !== undefined) Object.assign(p, { lvl }, scheduleFor(lvl));
     this.backend.apply('progress', setId, { cards: { [cardId]: p }, updatedAt: Date.now() });
   },
   /** Corrige un comptage (ex. « En fait, j'avais juste » dans le test). */
@@ -374,15 +410,58 @@ export const store = {
     this.backend.apply('progress', setId, { cards: { [cardId]: { ok: inc(okDelta), ko: inc(koDelta) } } });
   },
   setLevel(setId, cardId, lvl) {
-    this.backend.apply('progress', setId, { cards: { [cardId]: { lvl } } });
+    this.backend.apply('progress', setId, { cards: { [cardId]: { lvl, ...scheduleFor(lvl) } } });
   },
   resetLearn(setId) {
     const cards = this.progressOf(setId).cards || {};
     const p = {};
-    Object.keys(cards).forEach((cid) => { p[cid] = { lvl: 0 }; });
+    Object.keys(cards).forEach((cid) => { p[cid] = { lvl: 0, ...scheduleFor(0) }; });
     if (Object.keys(p).length) this.backend.apply('progress', setId, { cards: p });
   },
-  /** session : { mode: 'cards'|'learn'|'test'|'match', dur, ok, ko, total, score, ms, errors } — renvoie son id */
+  /**
+   * Enregistre la réponse à un rappel. box = étape de la carte avant la réponse.
+   * Juste : étape suivante (attente plus longue). Faux : retour à la première étape (1 jour). Le niveau ne change pas.
+   */
+  recordReview(setId, cardId, ok, box) {
+    this.backend.apply('progress', setId, {
+      cards: { [cardId]: { last: Date.now(), [ok ? 'ok' : 'ko']: inc(1), rev: dayKey(), ...scheduled(nextBox(ok, box)) } }, updatedAt: Date.now(),
+    });
+  },
+  /** « En fait, j'avais juste » : corrige le comptage et reprogramme la carte comme si la réponse avait été juste. */
+  overrideReview(setId, cardId, box) {
+    this.backend.apply('progress', setId, { cards: { [cardId]: { ok: inc(1), ko: inc(-1), ...scheduled(nextBox(true, box)) } } });
+  },
+  /**
+   * Programme les cartes maîtrisées qui n'ont pas de date (maîtrisées avant 1.5.0, ou sauvegarde importée) :
+   * étalées à partir d'aujourd'hui, les plus anciennement révisées d'abord. Le calcul ne dépend que des données, donc deux
+   * appareils obtiennent le même étalement. Avec un compte, on attend la réponse du serveur : le cache peut ignorer des dates.
+   */
+  planReviews() {
+    const st = this.state;
+    const planned = (this.backend.planned ||= new Set()); // déjà envoyées : l'instantané Firestore arrive après coup
+    if (this._planning || !st.ready || (st.mode === 'cloud' && st.fromCache)) return;
+    const todo = [];
+    for (const [setId, set] of Object.entries(st.sets)) {
+      const prog = st.progress[setId]?.cards || {};
+      for (const cardId of Object.keys(set.cards || {})) {
+        const p = prog[cardId];
+        if (p && (p.lvl || 0) >= 2 && !p.due && !planned.has(setId + '/' + cardId)) todo.push({ setId, cardId, last: p.last || 0 });
+      }
+    }
+    if (!todo.length) return;
+    todo.sort((a, b) => a.last - b.last || (a.cardId < b.cardId ? -1 : 1));
+    const perDay = Math.max(SPREAD_PER_DAY, Math.ceil(todo.length / SPREAD_MAX_DAYS));
+    const today = dayKey();
+    const patches = {};
+    todo.forEach(({ setId, cardId }, i) => {
+      planned.add(setId + '/' + cardId);
+      (patches[setId] ||= {})[cardId] = { box: 0, due: addDays(today, Math.floor(i / perDay)) };
+    });
+    this._planning = true; // LocalBackend prévient tout de suite de chaque écriture
+    try { for (const [setId, cards] of Object.entries(patches)) this.backend.apply('progress', setId, { cards }); }
+    finally { this._planning = false; }
+  },
+  /** session : { mode: 'cards'|'learn'|'test'|'match'|'review', dur, ok, ko, total, score, ms, errors } — renvoie son id */
   addSession(setId, session, existingId) {
     const sid = existingId || uid('x');
     const patch = { sessions: { [sid]: { ...session, at: session.at || Date.now() } }, updatedAt: Date.now() };

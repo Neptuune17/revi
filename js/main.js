@@ -14,6 +14,8 @@ import { matchView } from './views/match.js';
 import { settingsView } from './views/settings.js';
 import { gateView, deniedView } from './views/gate.js';
 import { folderView } from './views/folder.js';
+import { reviewView } from './views/review.js';
+import { initNews, showNewsOnce } from './news.js';
 
 const topbar = document.getElementById('topbar');
 const main = document.getElementById('main');
@@ -84,6 +86,7 @@ const routes = [
   [/^\/new$/, editorView],
   [/^\/import$/, editorView, { import: true }],
   [/^\/settings$/, settingsView],
+  [/^\/review$/, reviewView],
   [/^\/folder\/(.+)$/, folderView],
   [/^\/set\/([A-Za-z0-9_-]+)$/, setView],
   [/^\/set\/([A-Za-z0-9_-]+)\/edit$/, editorView],
@@ -140,7 +143,7 @@ function route() {
     },
   };
   renderHeader();
-  try { view(ctx); }
+  try { view(ctx); if (!gate && !header.study) showNewsOnce(); }
   catch (e) {
     logError(e, 'view ' + path);
     setChildren(main, h('div', { class: 'empty' }, h('h2', null, 'Cette page n’a pas pu s’afficher'),
@@ -166,6 +169,7 @@ let cloud = null;
 export const getCloud = () => cloud;
 
 async function boot() {
+  initNews(); // avant toute écriture dans localStorage
   applyTheme(ls.get('revi.theme', 'auto'));
   const cfg = window.REVI_CONFIG && window.REVI_CONFIG.firebase;
   const configured = !!(cfg && cfg.apiKey && cfg.projectId);

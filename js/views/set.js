@@ -50,7 +50,7 @@ export function setView(ctx) {
             toast(dest ? `Série rangée dans « ${displayPath(dest)} ».` : 'Série retirée de son dossier.');
           } },
           { label: 'Recommencer l’apprentissage', icon: 'restart', onclick: async () => {
-            if (await confirmDialog({ title: 'Recommencer l’apprentissage ?', body: 'Toutes les cartes repasseront en « pas vues » dans le mode Apprendre. L’historique et les records sont conservés.', confirm: 'Recommencer' })) { store.resetLearn(id); toast('Progression remise à zéro.'); }
+            if (await confirmDialog({ title: 'Recommencer l’apprentissage ?', body: 'Toutes les cartes repasseront en « pas vues » dans le mode Apprendre et sortiront des rappels. L’historique et les records sont conservés.', confirm: 'Recommencer' })) { store.resetLearn(id); toast('Progression remise à zéro.'); }
           } },
           { label: 'Supprimer la série', icon: 'trash', danger: true, onclick: async () => {
             if (await confirmDialog({ title: 'Supprimer « ' + (set.title || 'Sans titre') + ' » ?', body: 'La série, sa progression et son historique seront supprimés sur tous vos appareils.', confirm: 'Supprimer', danger: true })) { store.deleteSet(id); toast('Série supprimée.'); ctx.go(home, { replace: true }); }
@@ -135,6 +135,7 @@ export function sessionLabel(s) {
   switch (s.mode) {
     case 'cards': return s.sorted ? `Cartes : ${s.ok} sues, ${s.ko} à revoir${d}` : `Cartes : ${plural(s.total || 0, 'carte parcourue', 'cartes parcourues')}${d}`;
     case 'learn': return `Apprendre : ${s.ok} sur ${(s.ok || 0) + (s.ko || 0)} bonnes réponses${d}`;
+    case 'review': return `Rappels : ${s.ok} sur ${(s.ok || 0) + (s.ko || 0)} bonnes réponses${d}`;
     case 'test': return `Test : ${s.ok}/${s.total} (${s.score} %)${d}`;
     case 'match': return `Associer : ${fmtSeconds(s.ms)}${s.errors ? `, ${plural(s.errors, 'erreur')}` : ''}`;
     default: return 'Session';

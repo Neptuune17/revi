@@ -276,6 +276,18 @@ export function fmtRelative(ts) {
 export const plural = (n, one, many) => `${n} ${n > 1 ? many || one + 's' : one}`;
 export const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
+// ---------- Jours (rappels espacés) ----------
+// Un jour est un texte « 2026-12-21 » dans l'heure de l'appareil : il se compare avec < et >, sans souci d'heure ni de fuseau.
+const p2 = (n) => String(n).padStart(2, '0');
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dayDate = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+export function addDays(key, n) { const d = dayDate(key); d.setDate(d.getDate() + n); return dayKey(d); }
+/** « demain », ou « le 28 décembre ». */
+export function fmtDay(key) {
+  if (key === addDays(dayKey(), 1)) return 'demain';
+  return 'le ' + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(dayDate(key));
+}
+
 // ---------- Minuteur de temps actif (pause quand l'onglet est caché) ----------
 export class ActiveTimer {
   constructor() {

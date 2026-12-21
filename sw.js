@@ -1,7 +1,7 @@
 // Service worker de Révi : met l'appli en cache pour qu'elle s'ouvre et fonctionne hors ligne.
 // IMPORTANT : à chaque nouvelle mise en ligne, changer CACHE_VERSION (et APP_VERSION dans js/version.js).
 // Si vous ajoutez un fichier à l'appli, ajoutez-le aussi à la liste FILES ci-dessous.
-const CACHE_VERSION = '1.4.4';
+const CACHE_VERSION = '1.5.0';
 const CACHE = 'revi-' + CACHE_VERSION;
 const FILES = [
   './',
@@ -15,12 +15,14 @@ const FILES = [
   'js/util.js',
   'js/ui.js',
   'js/version.js',
+  'js/news.js',
   'js/sample.js',
   'js/views/home.js',
   'js/views/set.js',
   'js/views/editor.js',
   'js/views/cards.js',
   'js/views/learn.js',
+  'js/views/review.js',
   'js/views/test.js',
   'js/views/match.js',
   'js/views/settings.js',
