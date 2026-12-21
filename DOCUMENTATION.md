@@ -4,7 +4,7 @@ Révi est une appli de fiches de révision (cartes, Apprendre, Test, Associer) q
 
 Ce fichier sert à reprendre le projet plus tard, seul ou avec Claude : il décrit l'architecture, les données, les règles de chaque mode, la mise en ligne et le débogage.
 
-Version documentée : **1.4.4** (16 novembre 2026).
+Version documentée : **1.5.0** (21 décembre 2026).
 
 ---
 
@@ -57,6 +57,7 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
 | `js/util.js` | Outils : sentinelles `DELETE`/`inc`, fusion profonde, correction des réponses (`grade`) et repérage des lettres erronées (`answerDiff`), import de texte, formats français, minuteur, voix (`speak`, `unlockSpeech`, `voicesLoaded`, `missingVoice`), stockage sûr. |
 | `js/ui.js` | Création d'éléments `h()`, `setChildren()`, `add()`, icônes SVG, toasts, dialogues (`confirmDialog`, `promptDialog`, `checklistDialog` avec intertitres, `choiceDialog` à choix unique), menus, contrôles segmentés, `diffText()` (lettres erronées en couleur). |
 | `js/version.js` | `APP_VERSION`. |
+| `js/news.js` | « Quoi de neuf » : liste `NEWS` des nouveautés par version, fenêtre affichée une fois après une mise à jour. |
 | `js/sample.js` | Série d'exemple (connecteurs logiques en anglais). |
 | `js/views/home.js` | Accueil : boutons des dossiers de premier niveau, séries sans dossier, recherche (séries, cartes et dossiers), menu « Trier », écran vide, bouton « Nouveau dossier ». Exporte `deckTile`, `folderTile`, `sortSets`, `sortFolders`, `sortControl`, `sortMode`, `newFolder`, `folderPath`, `pickFolder` (fenêtre « choisir un dossier »). |
 | `js/views/folder.js` | Page d'un dossier : fil d'Ariane, menu « Trier », sous-dossiers, séries, « Sous-dossier », « Nouvelle série » pré-rangée, « Ranger ici » (séries et dossiers existants), renommer, déplacer, supprimer. |
@@ -64,6 +65,7 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
 | `js/views/editor.js` | Création / modification d'une série et import de texte. Le champ « Dossier » accepte un chemin (« Allemand / Verbes »). |
 | `js/views/cards.js` | Mode Cartes (dont la lecture automatique). |
 | `js/views/learn.js` | Mode Apprendre. |
+| `js/views/review.js` | Rappels espacés : page « À revoir aujourd'hui » (`reviewView`) et bouton de l'accueil (`reviewBanner`). |
 | `js/views/test.js` | Mode Test. |
 | `js/views/match.js` | Mode Associer (grille plein écran, police ajustée à chaque tuile). |
 | `js/views/settings.js` | Réglages : compte, thème, installation, sauvegarde, diagnostic. Exporte aussi `loginForm()`. |
@@ -115,6 +117,7 @@ Navigation par le hash de l'adresse (`#/...`), donc aucune configuration serveur
 | `#/set/<id>/cards`, `/learn`, `/test`, `/match` | Modes d'étude |
 | `#/folder/<chemin>` | Page d'un dossier, ex. `#/folder/Allemand/Verbes` (chaque niveau encodé avec `encodeURIComponent`, voir `folderPath()`) |
 | `#/new?folder=<chemin>` | Nouvelle série pré-rangée dans un dossier |
+| `#/review` | Rappels du jour, toutes séries confondues |
 | `#/settings` | Réglages |
 
 Chaque vue est une fonction `xxxView(ctx)` qui reçoit :
@@ -162,7 +165,7 @@ Les cartes sont un **dictionnaire** indexé par identifiant, et non une liste : 
 
 ```json
 {
-  "cards": { "cmgv1x2abc123": { "lvl": 2, "ok": 5, "ko": 1, "last": 1760710000000 } },
+  "cards": { "cmgv1x2abc123": { "lvl": 2, "ok": 5, "ko": 1, "last": 1760710000000, "box": 1, "due": "2026-12-24", "rev": "2026-12-21" } },
   "sessions": { "xmgv1y9def456": { "mode": "test", "ok": 9, "total": 12, "score": 75, "dur": 64000, "at": 1760710000000 } },
   "best": { "match": 21400 },
   "updatedAt": 1760710000000
@@ -196,6 +199,14 @@ Niveaux d'une carte (`lvl`) :
 | 1 | en cours (QCM réussi) |
 | 2 | maîtrisée (réponse écrite réussie) |
 
+Rappels espacés d'une carte maîtrisée (depuis 1.5.0) :
+
+| Champ | Signification |
+|---|---|
+| `box` | étape : position dans `REVIEW_INTERVALS` (1, 3, 7, 16, 35, 90 jours) |
+| `due` | jour du prochain rappel, texte `AAAA-MM-JJ` dans l'heure de l'appareil |
+| `rev` | jour du dernier rappel (sert à compter les cartes déjà revues aujourd'hui, tous appareils confondus) |
+
 `statusOf()` affiche « en cours » dès qu'une carte a reçu au moins une réponse.
 
 Champs des sessions selon le mode :
@@ -204,6 +215,7 @@ Champs des sessions selon le mode :
 |---|---|
 | `cards` | `sorted`, `ok` (sues), `ko` (à revoir), `total` (vues), `dur` |
 | `learn` | `ok`, `ko`, `mastered`, `total`, `dur` |
+| `review` | `ok`, `ko`, `dur` (une session par série révisée) |
 | `test` | `ok`, `total`, `score` (%), `dur` |
 | `match` | `ms` (temps avec pénalités), `errors`, `pairs`, `dur` |
 
@@ -227,6 +239,7 @@ Toute écriture est un objet imbriqué, fusionné en profondeur dans le document
 - **Séries** : `createSet({...})` (renvoie l'id), `updateSet(id, {title, folder, termLang, defLang, cards})` (calcule la différence avec l'existant), `toggleStar`, `deleteSet`. Le dossier indiqué est créé s'il n'existe pas.
 - **Dossiers** : `createFolder(chemin)` (renvoie le chemin exact), `renameFolder(chemin, nouveauNom)`, `moveFolder(chemin, nouveauChemin)`, `moveFoldersInto(chemins, destination)` (renvoie `{ moved, errors }`), `deleteFolder(chemin)`, `moveSetsToFolder(ids, chemin)`.
 - **Progression** : `recordAnswer(id, cardId, ok, lvl?)`, `adjustCounts`, `setLevel`, `resetLearn`, `addSession(id, session, existingId?)`, `setBestMatch(id, ms)`.
+- **Rappels** : `reviews()` (renvoie `{ due, doneToday, next }`), `recordReview(id, cardId, ok, box)`, `overrideReview(id, cardId, box)`, `planReviews()` (appelée à chaque arrivée de données). `recordAnswer` et `setLevel` programment le premier rappel quand une carte devient maîtrisée.
 - **Sauvegarde** : `exportAll()`, `importAll(data)` (fusion ; une série sans `createdAt` en reçoit un), `copyInto(data)`. Les dossiers sont inclus.
 - **État** : `mode` (`local`/`cloud`), `user`, `pending` (envois en attente), `fromCache`, `online`, `cloudConfigured`, `cloudError`, `ready`, `requireLogin`, `allowSignup`, `accessDenied`.
 
@@ -241,6 +254,8 @@ Toute écriture est un objet imbriqué, fusionné en profondeur dans le document
 | `revi.migrated.<uid>` | Séries locales déjà envoyées dans ce compte. |
 | `revi.errors` | 15 dernières erreurs (affichées dans Diagnostic). |
 | `revi.opts.cards` / `.learn` / `.test` | Options choisies dans chaque mode (propres à l'appareil). `revi.opts.cards.autoplay` : lecture automatique (activée par défaut). |
+| `revi.opts.review` | Rappels : `max` (maximum par jour, 20 par défaut) et `answer` (`def`, `term` ou `both`). Propre à l'appareil. |
+| `revi.seenVersion` | Dernière version dont les nouveautés ont été vues sur cet appareil. |
 | `revi.opts.sort` | Tri des dossiers et des séries : `name`, `newest`, `oldest` ou `studied` (défaut). Un seul réglage pour l'accueil et tous les dossiers. |
 
 ### 4.5 Firestore
@@ -364,6 +379,17 @@ service cloud.firestore {
 - La session est enregistrée en quittant le mode ou quand tout est maîtrisé.
 - « Recommencer l'apprentissage » remet tous les niveaux à 0 (l'historique est conservé).
 
+### À revoir aujourd'hui (rappels espacés)
+
+- Une carte maîtrisée dans Apprendre revient après 1 jour, puis 3, 7, 16, 35 et 90 jours. Elle continue ensuite tous les 90 jours.
+- Toujours une réponse écrite, corrigée comme dans Apprendre. Aucune difficulté à noter soi-même.
+- Erreur ou « Je ne sais pas » : retour à la première étape (rappel le lendemain). La carte reste « maîtrisée » et revient une fois en fin de séance ; cette seconde chance compte dans `ok`/`ko` mais ne change pas la date.
+- « En fait, j'avais juste » : la carte est reprogrammée comme après une bonne réponse.
+- Le bouton de l'accueil mélange les cartes dues de toutes les séries, dans la limite du maximum par jour (10, 20, 30 ou 50). Les plus en retard passent d'abord, puis les étapes les plus basses. Au-delà du maximum, les cartes attendent le lendemain, ou « Continuer » en fin de séance.
+- « Recommencer l'apprentissage » retire les cartes de la série des rappels jusqu'à ce qu'elles soient de nouveau maîtrisées.
+- Cartes maîtrisées sans date (avant 1.5.0, ou sauvegarde importée) : `planReviews()` les étale à partir d'aujourd'hui, 10 par jour, ou plus s'il en faut pour tenir en 30 jours. Avec un compte, l'étalement attend la réponse du serveur, pour ne pas écraser les dates posées par un autre appareil.
+- Les modes Cartes, Test et Associer ne changent pas les dates.
+
 ### Test
 
 - Paramètres : nombre de questions, types (vrai/faux, QCM, écrit), réponse attendue (définition, terme, les deux), cartes étoilées.
@@ -479,8 +505,9 @@ Pour mettre à jour : changer la version (section 9), puis « Upload files » à
 2. Changer la version aux **deux** endroits (ex. `1.0.0` devient `1.0.1`) :
    - `js/version.js` : `APP_VERSION` ;
    - `sw.js` : `CACHE_VERSION`.
-3. Si un fichier a été ajouté, l'ajouter à la liste `FILES` de `sw.js`. Le test `tests/e2e.py` vérifie que l'appli marche hors ligne.
-4. Mettre en ligne. Sur chaque appareil, un message « Une nouvelle version de Révi est prête » propose « Mettre à jour ».
+3. Si la version apporte quelque chose de visible, ajouter une entrée en tête de `NEWS` dans `js/news.js` : elle s'affiche une fois, après la mise à jour (« Quoi de neuf »), et reste lisible dans Réglages > Nouveautés. Sans entrée, rien ne s'affiche.
+4. Si un fichier a été ajouté, l'ajouter à la liste `FILES` de `sw.js`. Le test `tests/e2e.py` vérifie que l'appli marche hors ligne.
+5. Mettre en ligne. Sur chaque appareil, un message « Une nouvelle version de Révi est prête » propose « Mettre à jour ».
 
 `config.js` est lu en priorité sur le réseau : un changement de configuration Firebase est pris en compte au rechargement suivant, même sans changer la version.
 
@@ -535,6 +562,7 @@ Le dossier `tests/` contient des scripts Playwright (Python) :
   - la persistance ;
   - le service worker ;
   - le fonctionnement hors ligne.
+- `reviews.py` : rappels espacés (étalement d'une progression existante, intervalles, maximum par jour, séance, écritures Firestore différées) et « Quoi de neuf » après une vraie mise à jour du service worker.
 - `cloud_local.py` : vérifie avec le vrai SDK Firestore (sans serveur) la fusion des patchs, `increment`, `deleteField` et le cache après rechargement.
 - `cloud_smoke.py` : démarre l'appli avec une fausse configuration Firebase et vérifie le formulaire de connexion et les messages d'erreur.
 - `subfolders_cloud.py` : vérifie avec le vrai SDK Firestore (sans serveur) que les opérations sur les sous-dossiers donnent le bon résultat même quand les écritures arrivent en différé.
@@ -546,6 +574,7 @@ Pour les lancer, depuis le dossier du projet :
 ```bash
 pip install playwright && python3 -m playwright install chromium
 python3 tests/e2e.py
+python3 tests/reviews.py
 python3 tests/subfolders_cloud.py
 python3 tests/gate_smoke.py
 ```
@@ -554,7 +583,7 @@ python3 tests/gate_smoke.py
 
 ## 11. Limites connues et idées
 
-- **Pas de répétition espacée datée**. Les niveaux 0/1/2 servent au mode Apprendre. Idée : ajouter `due` (date de prochaine révision) dans `progress.cards` et une vue « À réviser aujourd'hui ».
+- **Rappels espacés** : pas de notification sur le téléphone, il faut ouvrir l'appli. Idée : une date d'examen par série, qui resserre les rappels avant le jour J.
 - **Pas d'images ni d'audio enregistré dans les cartes** : texte seulement, plus la synthèse vocale du navigateur.
 - **Pas de partage de séries** entre comptes. Idée : collection publique `shared/{id}` avec des règles en lecture seule.
 - **Pas de création automatique de cartes depuis un cours** (nécessiterait un service d'IA externe).
@@ -569,6 +598,10 @@ python3 tests/gate_smoke.py
 
 ## 12. Historique des versions
 
+- **1.5.0** (21 décembre 2026) : rappels espacés et « Quoi de neuf ».
+  - « À revoir aujourd'hui » sur l'accueil : les cartes maîtrisées reviennent après 1, 3, 7, 16, 35 puis 90 jours, toutes séries mélangées, en réponse écrite, avec un maximum par jour.
+  - Les cartes déjà maîtrisées sont étalées sur plusieurs jours. Niveaux, compteurs et records conservés.
+  - Fenêtre « Quoi de neuf » une fois après chaque mise à jour, aussi accessible depuis les Réglages.
 - **1.4.4** (16 novembre 2026) : aide « Que faire ? » en deux onglets, Android et iPhone, avec les étapes vérifiées sur un Samsung (moteur Google, données vocales, redémarrage).
 - **1.4.3** (16 novembre 2026) : voix manquante sur l'appareil : la langue n'est plus lue avec une autre voix (le lituanien était lu à la française) ; message à l'ouverture de la série et du mode Cartes, et au choix de la langue dans l'éditeur, avec une aide « Que faire ? » selon l'appareil.
 - **1.4.2** (27 octobre 2026) : liste des cartes, un haut-parleur de chaque côté (terme et définition), chacun dans sa langue ; choix de la voix plus précis ; message quand l'appareil n'a pas de voix pour la langue.

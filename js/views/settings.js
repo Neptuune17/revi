@@ -3,6 +3,7 @@ import { h, setChildren, add, icon, toast, confirmDialog, segmented } from '../u
 import { store, LS_DATA } from '../store.js';
 import { ls, downloadFile, copyText, plural } from '../util.js';
 import { APP_VERSION } from '../version.js';
+import { newsDialog } from '../news.js';
 import { applyTheme, getCloud, getErrors, clearErrors } from '../main.js';
 
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -22,6 +23,9 @@ export function settingsView(ctx) {
         segmented([['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']], ls.get('revi.theme', 'auto'), (v) => applyTheme(v), 'Thème')))),
     block('Installer l’appli', install),
     block('Sauvegarde', backupPanel()),
+    block('Nouveautés', h('div', { class: 'panel' },
+      h('p', { class: 'muted' }, 'Ce que les dernières mises à jour ont apporté.'),
+      h('div', null, h('button', { class: 'btn', onclick: () => newsDialog() }, icon('starFill', 20), 'Voir les nouveautés')))),
     block('Diagnostic', h('div', { class: 'panel' },
       h('p', { class: 'small muted' }, 'En cas de problème, copiez ce rapport et collez-le dans une conversation avec Claude, avec le fichier DOCUMENTATION.md.'),
       diag,

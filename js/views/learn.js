@@ -4,11 +4,11 @@ import { h, setChildren, add, icon, segmented, hlbar, diffText } from '../ui.js'
 import { store } from '../store.js';
 import { shuffle, sample, ls, grade, normalize, ActiveTimer, plural, speak, canSpeak, LANGS } from '../util.js';
 
-const RIGHT = ['Exact !', 'Bien joué !', 'Parfait !', 'Oui !', 'Bravo !'];
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const langName = (code) => ((LANGS.find(([c]) => c === code) || [, ''])[1] || '').replace(/\s*\(.*\)/, '');
+export const RIGHT = ['Exact !', 'Bien joué !', 'Parfait !', 'Oui !', 'Bravo !'];
+export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+export const langName = (code) => ((LANGS.find(([c]) => c === code) || [, ''])[1] || '').replace(/\s*\(.*\)/, '');
 const hasKeyboard = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
-const focusSoft = (el) => { if (el && hasKeyboard()) el.focus({ preventScroll: true }); };
+export const focusSoft = (el) => { if (el && hasKeyboard()) el.focus({ preventScroll: true }); };
 
 export function learnView(ctx) {
   const id = ctx.params.id;
@@ -231,7 +231,7 @@ export function learnView(ctx) {
     const p = pool();
     setChildren(body, h('div', { class: 'round-end' },
       h('div', { class: 'big' }, 'Tout est maîtrisé'),
-      h('p', { class: 'muted' }, `Les ${plural(p.length, 'carte')}${opts.starred && p.length !== all.length ? ' étoilées' : ''} sont maîtrisées.`),
+      h('p', { class: 'muted' }, `Les ${plural(p.length, 'carte')}${opts.starred && p.length !== all.length ? ' étoilées' : ''} sont maîtrisées. Elles reviendront sur l’accueil dans « À revoir aujourd’hui ».`),
       h('div', { class: 'stack', style: { maxWidth: '340px', margin: '24px auto 0' } },
         h('a', { class: 'btn btn-primary btn-lg', href: `#/set/${id}/test` }, icon('test', 20), 'Faire un test'),
         h('button', { class: 'btn', onclick: () => { store.resetLearn(id); all.forEach((c) => levels.set(c.id, 0)); recorded = false; sess.ok = 0; sess.ko = 0; roundNo = 0; newRound(); } }, icon('restart', 20), 'Recommencer l’apprentissage'),

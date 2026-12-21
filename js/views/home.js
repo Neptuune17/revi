@@ -4,6 +4,7 @@ import { h, setChildren, add, icon, hlbar, toast, promptDialog, choiceDialog } f
 import { store, folderKey, joinPath, parentPath, displayPath } from '../store.js';
 import { plural, fmtRelative, pct, normalize, ls } from '../util.js';
 import { SAMPLE_SET } from '../sample.js';
+import { reviewBanner } from './review.js';
 
 /** Adresse de la page d'un dossier : #/folder/Allemand/Verbes (chaque niveau encodé). */
 export const folderPath = (path) => '/folder/' + String(path || '').split('/').map(encodeURIComponent).join('/');
@@ -12,6 +13,7 @@ export function homeView(ctx) {
   ctx.setHeader({});
   let query = '';
   const list = h('div');
+  const reviews = h('div');
   const search = h('input', {
     class: 'input', type: 'search', placeholder: 'Rechercher une série, une carte ou un dossier', 'aria-label': 'Rechercher',
     oninput: (e) => { query = e.target.value; render(); },
@@ -24,7 +26,7 @@ export function homeView(ctx) {
       h('button', { class: 'btn', onclick: () => newFolder(ctx) }, icon('folderPlus', 20), 'Nouveau dossier'),
       h('a', { class: 'btn btn-primary', href: '#/new' }, icon('plus', 20), 'Nouvelle série')));
   const sortRow = h('div', { class: 'sort-row hidden' }, sortControl(() => render()));
-  add(ctx.main, head, searchWrap, sortRow, list);
+  add(ctx.main, head, reviews, searchWrap, sortRow, list);
 
   const render = () => {
     const entries = Object.entries(store.state.sets);
@@ -33,6 +35,7 @@ export function homeView(ctx) {
     const loose = entries.filter(([, s]) => !folderKey(s.folder));
     searchWrap.classList.toggle('hidden', entries.length < 5 && all.length < 5);
     head.classList.toggle('hidden', entries.length === 0 && all.length === 0);
+    setChildren(reviews, reviewBanner());
     sortRow.classList.toggle('hidden', roots.length + loose.length < 2 && !query);
     if (!entries.length && !all.length) {
       const s = store.state;
@@ -65,6 +68,10 @@ export function homeView(ctx) {
         h('div', { class: 'decks' }, sortSets(loose).map(([id, s]) => deckTile(id, s)))) : null);
   };
   ctx.watch(render);
+  // Appli laissée ouverte et reprise le lendemain : les rappels du jour ont changé.
+  const onVisible = () => { if (!document.hidden) render(); };
+  document.addEventListener('visibilitychange', onVisible);
+  ctx.onCleanup(() => document.removeEventListener('visibilitychange', onVisible));
 }
 
 // ---------- Tri des dossiers et des séries ----------
