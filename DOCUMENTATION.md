@@ -22,7 +22,7 @@ Modèle de message :
 > Sur quel appareil : [iPhone / Android / PC, navigateur]. Ce que je fais : [étapes]. Ce qui se passe : [résultat]. Ce que j'attends : [résultat voulu].
 > Rapport de diagnostic : [coller ici]
 
-Si la conversation a accès au dépôt GitHub `Neptuune17/revi`, le .zip est inutile : Claude lit le code dans le dépôt, lance les tests et pousse ses modifications sur une branche, avec une demande de fusion (pull request) à valider. La fusion dans `main` met l'appli en ligne (GitHub Pages).
+Si la conversation a accès au dépôt GitHub `Neptuune17/revi`, rien de tout cela n'est à joindre (sauf le rapport de diagnostic pour un bug) : Claude lit le code dans le dépôt, lance les tests et pousse ses modifications sur une branche, avec une demande de fusion (pull request) à valider. La fusion dans `main` met l'appli en ligne (GitHub Pages).
 
 Après une modification du code, avant de remettre l'appli en ligne : **changer la version** (section 9), sinon les appareils garderont l'ancienne version en cache.
 
@@ -73,7 +73,8 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
 | `vendor/firebase.js` | SDK Firebase 13.0.0 (app, auth, firestore) regroupé en un seul fichier. |
 | `fonts/` | Atkinson Hyperlegible Next (texte) et Kalam (annotations « stylo »). Licence SIL OFL. |
 | `icons/` | Icônes de l'appli (générées par `tools/make_icons.py`). |
-| `firestore.rules` | Règles de sécurité Firestore à coller dans la console Firebase. |
+| `firestore.rules` | Règles de sécurité Firestore à coller dans la console Firebase, après y avoir mis le vrai UID (section 5.2). |
+| `CLAUDE.md` | Les mêmes informations que cette documentation, condensées pour Claude Code, qui le lit seul au démarrage. |
 | `tools/firebase-entry.js` | Liste des fonctions Firebase incluses dans `vendor/firebase.js` (pour le reconstruire). |
 | `tools/make_icons.py` | Régénère les icônes PNG (Python + Pillow). |
 | `tests/` | Tests automatisés dans un vrai navigateur (Playwright), voir section 10. |
@@ -261,7 +262,7 @@ Toute écriture est un objet imbriqué, fusionné en profondeur dans le document
 ### 4.5 Firestore
 
 - Chemins : `users/{uid}/sets/{setId}`, `users/{uid}/progress/{setId}` et `users/{uid}/folders/{folderId}`. Les règles existantes couvrent déjà les dossiers : rien à changer dans la console.
-- Règles (`firestore.rules`) : chaque utilisateur ne lit et n'écrit que sous `users/{son uid}`.
+- Règles (`firestore.rules`) : chaque utilisateur ne lit et n'écrit que sous `users/{son uid}`, et seulement si son UID est dans la liste (section 5.2).
 - Cache hors ligne : `persistentLocalCache` avec gestion multi-onglets. Si IndexedDB est indisponible, l'appli bascule sur un cache en mémoire.
 - `ignoreUndefinedProperties: true` : une valeur `undefined` oubliée ne fait pas échouer l'écriture.
 
@@ -286,7 +287,7 @@ Toute écriture est un objet imbriqué, fusionné en profondeur dans le document
 
 **Ce qui protège les données** : les règles Firestore. Chaque utilisateur ne lit et n'écrit que sous `users/{son uid}`, et tout le reste est refusé.
 
-**Règles actuellement en place** (dans la console Firebase, pas dans le dépôt) : la base est réservée au compte du propriétaire grâce à la liste d'UID.
+**Règles en place** : la base est réservée au compte du propriétaire grâce à une liste d'UID. Le fichier `firestore.rules` contient les mêmes règles, avec `UID_DU_PROPRIETAIRE` à la place du vrai UID, car le dépôt est public. Le vrai UID n'est que dans la console Firebase.
 
 ```
 rules_version = '2';
@@ -302,6 +303,7 @@ service cloud.firestore {
 ```
 
 - L'UID se trouve dans Firebase > Authentication > Utilisateurs.
+- La fusion d'une modification ne publie pas les règles : tout changement de `firestore.rules` se recopie à la main dans la console, **avec le vrai UID**.
 - Pour ouvrir l'appli à d'autres personnes, ajouter leurs UID à la liste et mettre `allowSignup: true` dans `config.js`.
 - Un compte connecté mais absent de la liste voit l'écran « Ce compte n'a pas accès à Révi ».
 
@@ -459,9 +461,10 @@ Gratuit (offre Spark, sans carte bancaire). Les libellés de la console peuvent 
    - activer **Google** (choisir un email d'assistance).
 5. **Autoriser le site** : Authentication > Paramètres > **Domaines autorisés**, puis ajouter l'adresse du site en ligne (ex. `votrepseudo.github.io`), sans `https://` ni chemin. Nécessaire pour la connexion Google. `localhost` est déjà autorisé.
 6. **Créer la base** : menu Firestore Database, puis « Créer une base de données ». Choisir l'édition standard si on vous le demande, un emplacement en Europe (ex. `eur3` ou `europe-west9` Paris) et le **mode production**.
-7. **Coller les règles** : Firestore Database > onglet Règles. Remplacer tout par le contenu de `firestore.rules`, puis « Publier ».
-8. Remettre l'appli en ligne (section 8). Dans Réglages, se connecter avec le **même compte** sur chaque appareil.
-9. Recommandé : réserver la base à votre compte avec la liste d'UID (section 5.2).
+7. **Remettre l'appli en ligne** (section 8), puis se connecter une première fois. Firebase crée alors le compte ; l'appli affiche « Ce compte n'a pas accès à Révi », c'est normal à ce stade.
+8. **Copier son UID** : Authentication > Utilisateurs, colonne « UID utilisateur ».
+9. **Coller les règles** : Firestore Database > onglet Règles. Remplacer tout par le contenu de `firestore.rules`, remplacer `UID_DU_PROPRIETAIRE` par l'UID copié, puis « Publier ». Sans ce remplacement, tout le monde est refusé.
+10. Recharger l'appli, puis se connecter avec le **même compte** sur chaque appareil.
 
 ### 7.1 Options de `config.js`
 
@@ -501,7 +504,7 @@ Pour mettre à jour : changer la version (section 9), puis « Upload files » à
 
 ## 9. Publier une nouvelle version
 
-1. Modifier le code.
+1. Modifier le code, et mettre à jour dans la même pull request cette documentation et `CLAUDE.md`.
 2. Changer la version aux **deux** endroits (ex. `1.0.0` devient `1.0.1`) :
    - `js/version.js` : `APP_VERSION` ;
    - `sw.js` : `CACHE_VERSION`.
@@ -537,7 +540,7 @@ npx esbuild tools/firebase-entry.js --bundle --format=esm --minify --target=es20
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | Les changements mis en ligne n'apparaissent pas | Ancienne version en cache | Changer `CACHE_VERSION` et `APP_VERSION`, remettre en ligne, puis accepter « Mettre à jour » (ou fermer et rouvrir l'appli). |
-| « Firebase refuse l'accès » | Règles Firestore absentes ou mal collées | Section 7, étape 7. |
+| « Firebase refuse l'accès » | Règles Firestore absentes ou mal collées, ou `UID_DU_PROPRIETAIRE` pas remplacé | Section 7, étapes 8 et 9. |
 | « Ce site n'est pas autorisé dans Firebase » | Domaine non autorisé | Section 7, étape 5. |
 | « Cette méthode de connexion n'est pas activée » | Fournisseur non activé | Section 7, étape 4. |
 | La fenêtre Google ne s'ouvre pas sur iPhone (appli installée) | Limite des fenêtres dans les PWA iOS | Utiliser la connexion par email, ou se connecter une fois depuis Safari. |

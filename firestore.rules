@@ -1,12 +1,17 @@
 rules_version = '2';
-// Règles de sécurité Firestore pour Révi : chaque utilisateur ne peut lire et écrire que ses propres données.
+// Règles de sécurité Firestore pour Révi : chaque utilisateur ne lit et n'écrit que ses propres données,
+// et seuls les comptes de la liste ont accès à la base.
+//
 // À coller dans la console Firebase > Firestore Database > Règles, puis « Publier ».
-// Recommandé : réserver la base à vos comptes en ajoutant, après la vérification de l'uid :
-//   && uid in ['VOTRE_UID']   (UID visible dans Authentication > Utilisateurs ; voir DOCUMENTATION.md, section 5.2)
+// AVANT de publier : remplacer UID_DU_PROPRIETAIRE par le ou les vrais UID (Authentication > Utilisateurs).
+// Sans ce remplacement, tout le monde est refusé, vous compris. Ne pas écrire les vrais UID ici : le dépôt est public.
+// Détails : DOCUMENTATION.md, section 5.2.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid
+                         && uid in ['UID_DU_PROPRIETAIRE'];
     }
   }
 }
