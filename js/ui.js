@@ -50,6 +50,7 @@ const ICONS = {
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
   shuffle: '<path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M4 17h3.5c1.6 0 2.6-1.3 3.4-3M13 10c.8-1.7 1.8-3 3.5-3H20M17 4l3 3-3 3M17 14l3 3-3 3"/>',
   speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.6a2.6 2.6 0 1 1 3.9 2.3c-.8.5-1.3 1-1.3 1.9M12 17v.01"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
@@ -162,6 +163,8 @@ export function confirmDialog({ title, body, confirm = 'Confirmer', cancel = 'An
       h('div', { class: 'btns' },
         cancel ? h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => done(false) }, cancel) : null,
         h('button', { type: 'submit', class: 'btn ' + (danger ? 'btn-danger' : 'btn-primary'), autofocus: true }, confirm))));
+    // Les raccourcis des modes d'étude (espace, flèches…) ne doivent pas agir sur la page derrière.
+    d.addEventListener('keydown', (e) => e.stopPropagation());
     d.addEventListener('cancel', (e) => { e.preventDefault(); done(false); });
     document.body.append(d);
     d.showModal();

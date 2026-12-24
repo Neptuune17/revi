@@ -9,7 +9,7 @@ export function testView(ctx) {
   const id = ctx.params.id;
   const set = store.getSet(id);
   if (!set) { ctx.go('/', { replace: true }); return; }
-  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Test' });
+  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Test', help: 'test' });
   const all = store.cardsOf(set);
   const saved = ls.get('revi.opts.test', {});
   const opts = { count: 20, tf: true, mcq: true, written: true, answer: 'def', starred: false, ...saved };

@@ -62,7 +62,7 @@ def update_checks(b):
     page.get_by_role("button", name="Mettre à jour").click()
     page.locator("dialog").wait_for()
     text = page.locator("dialog").inner_text()
-    check("Quoi de neuf" in text and "À revoir aujourd’hui" in text, "après « Mettre à jour », « Quoi de neuf » présente les rappels")
+    check("Quoi de neuf" in text and page.evaluate("import('./js/news.js').then(m => m.NEWS[0].items[0].title)") in text, "après « Mettre à jour », « Quoi de neuf » présente la dernière nouveauté")
     page.wait_for_timeout(300); page.screenshot(path=f"{SHOTS}/r1-quoi-de-neuf.png")
     page.get_by_role("button", name="Compris").click()
     page.screenshot(path=f"{SHOTS}/r2-accueil.png")

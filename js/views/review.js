@@ -27,7 +27,7 @@ export function reviewBanner() {
 }
 
 export function reviewView(ctx) {
-  ctx.setHeader({ study: true, back: '/', title: 'À revoir aujourd’hui' });
+  ctx.setHeader({ study: true, back: '/', title: 'À revoir aujourd’hui', help: 'review' });
   const opts = readOpts();
   const saveOpts = () => ls.set('revi.opts.review', opts);
   const timer = new ActiveTimer();

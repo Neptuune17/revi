@@ -16,6 +16,7 @@ import { gateView, deniedView } from './views/gate.js';
 import { folderView } from './views/folder.js';
 import { reviewView } from './views/review.js';
 import { initNews, showNewsOnce } from './news.js';
+import { helpDialog } from './help.js';
 
 const topbar = document.getElementById('topbar');
 const main = document.getElementById('main');
@@ -64,7 +65,7 @@ function renderSync() {
 }
 let prevPath = null, curPath = null;
 function renderHeader() {
-  const { title, back, study, gate } = header;
+  const { title, back, study, gate, help } = header;
   syncEl = null;
   const left = back
     ? h('a', { class: 'icon-btn', href: '#' + back, 'aria-label': study ? 'Quitter' : 'Retour', onclick: (e) => {
@@ -75,6 +76,9 @@ function renderHeader() {
     left,
     back ? h('div', { class: 'title' }, title || '') : null,
     gate ? null : renderSync(),
+    // mousedown neutralisé : ouvrir l'aide ne fait pas perdre le champ de réponse en cours.
+    help ? h('button', { class: 'icon-btn help-btn', type: 'button', 'aria-label': 'Aide sur cette page', 'aria-haspopup': 'dialog',
+      onmousedown: (e) => e.preventDefault(), onclick: () => helpDialog(help) }, icon('help')) : null,
     study || gate ? null : h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': 'Réglages' }, icon('settings')),
   );
 }

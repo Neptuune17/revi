@@ -14,6 +14,8 @@ Appli de fiches de révision pour téléphone et ordinateur. Elle marche hors li
 | Test | Vrai/faux, QCM et réponses écrites, avec une note |
 | Associer | Relier termes et définitions contre la montre |
 
+Un « ? » en haut de chaque page explique comment l'utiliser.
+
 Les séries se rangent dans des dossiers et sous-dossiers. On peut importer du texte (export Quizlet, tableur) ou un fichier JSON.
 
 ## Pour commencer

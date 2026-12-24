@@ -10,7 +10,7 @@ import { reviewBanner } from './review.js';
 export const folderPath = (path) => '/folder/' + String(path || '').split('/').map(encodeURIComponent).join('/');
 
 export function homeView(ctx) {
-  ctx.setHeader({});
+  ctx.setHeader({ help: 'home' });
   let query = '';
   const list = h('div');
   const reviews = h('div');

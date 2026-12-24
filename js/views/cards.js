@@ -11,7 +11,7 @@ export function cardsView(ctx) {
   const id = ctx.params.id;
   const set = store.getSet(id);
   if (!set) { ctx.go('/', { replace: true }); return; }
-  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Cartes' });
+  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Cartes', help: 'cards' });
 
   const opts = { front: 'term', shuffle: false, starred: false, sort: true, autoplay: true, ...ls.get('revi.opts.cards', {}) };
   const saveOpts = () => ls.set('revi.opts.cards', opts);
