@@ -1,10 +1,10 @@
-"""Sous-dossiers avec le vrai SDK Firestore (serveur injoignable : cache local seulement).
+"""Sous-dossiers avec le vrai SDK Firestore (accès au serveur coupé par le test : cache local seulement).
 Avec Firestore, les écritures n'arrivent dans store.state qu'au prochain instantané : on vérifie que créer, ranger,
 renommer, déplacer et supprimer des dossiers donne le bon résultat, y compris quand plusieurs opérations s'enchaînent sans attendre."""
 import os, sys, json
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _site import make_site, CONFIG_LOCAL
+from _site import make_site, cut_server, CONFIG_LOCAL
 URL, STOP = make_site(CONFIG_LOCAL)
 problems = []
 
@@ -53,6 +53,7 @@ async () => {
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(service_workers="block")
+    cut_server(ctx)
     page = ctx.new_page()
     page.goto(URL + "#/"); page.wait_for_timeout(800)
     o = page.evaluate(JS)

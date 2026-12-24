@@ -574,6 +574,8 @@ Le dossier `tests/` contient des scripts Playwright (Python) :
 - `gate_smoke.py` : vérifie la connexion obligatoire (toutes les pages bloquées, pas de « Créer un compte »), l'écran « compte refusé » et le message hors ligne.
 - `_site.py` : utilitaire commun. Chaque test sert lui-même une copie de l'appli avec son propre `config.js`, sans jamais toucher au vrai projet Firebase.
 
+`cloud_local.py` et `subfolders_cloud.py` coupent eux-mêmes l'accès aux serveurs de Google (`cut_server` dans `_site.py`) : ils donnent donc le même résultat avec ou sans internet. Sans cette coupure, Google répond, mais le projet de test n'existe pas : Firestore se reconnecte en boucle sans se déclarer hors ligne, et les tests échouent faute de données. Ce cas ne concerne pas l'appli en ligne, dont le projet existe.
+
 Pour les lancer, depuis le dossier du projet :
 
 ```bash
@@ -582,6 +584,8 @@ python3 tests/e2e.py
 python3 tests/reviews.py
 python3 tests/help.py
 python3 tests/subfolders_cloud.py
+python3 tests/cloud_local.py
+python3 tests/cloud_smoke.py
 python3 tests/gate_smoke.py
 ```
 
