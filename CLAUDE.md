@@ -22,7 +22,7 @@ Ce fichier et la doc humaine portent les mêmes informations : ici en condensé,
 | Fichier ajouté ou supprimé | §2, et `FILES` dans `sw.js` |
 | Données, stockage, API du magasin | §4 |
 | Accès, règles Firestore | §5 et §7 |
-| Fonction visible | `README.md`, et `NEWS` dans `js/news.js` (« Quoi de neuf ») |
+| Fonction visible | `README.md`, l'aide de la page (`HELP` dans `js/help.js`), et `NEWS` dans `js/news.js` (« Quoi de neuf ») |
 
 ## Commandes
 
@@ -31,6 +31,7 @@ python3 -m http.server 8000                    # l'appli ; vraie base Firebase d
 pip install playwright && python3 -m playwright install chromium
 python3 tests/e2e.py                           # tous les modes, hors ligne compris
 python3 tests/reviews.py                       # rappels espacés, « Quoi de neuf »
+python3 tests/help.py                          # « ? » de chaque page
 python3 tests/subfolders_cloud.py              # sous-dossiers, vrai SDK sans serveur
 python3 tests/cloud_local.py                   # fusion des patchs, increment, cache
 python3 tests/cloud_smoke.py                   # connexion, messages d'erreur
@@ -52,6 +53,7 @@ Les tests servent une copie avec leur propre `config.js` : ils ne touchent jamai
 - `js/main.js` : démarrage, routeur par ancre, connexion, service worker. `js/store.js` : magasin central et `LocalBackend`. `js/cloud.js` : `CloudBackend` (Firestore), chargé seulement si configuré.
 - `js/util.js` : patchs, correction (`grade`, `answerDiff`), import de texte, voix. `js/ui.js` : `h()`, `add()`, `setChildren()`, dialogues, icônes.
 - `js/views/*.js` : une vue par écran, `xxxView(ctx)` avec `ctx.main`, `params`, `setHeader`, `watch`, `onCleanup`, `go`.
+- `js/help.js` : textes du « ? » de chaque page, cinq points au plus. Nouvelle page : une entrée dans `HELP` et `help` dans `setHeader`. Masqué pendant une partie d'Associer (chrono).
 - `config.js` : `firebase`, `requireLogin` (activé), `allowSignup`. `vendor/firebase.js` : SDK regroupé, à reconstruire avec esbuild (§9), jamais à modifier à la main.
 - Aucune dépendance chargée depuis un CDN : polices, icônes et SDK sont dans le dépôt.
 

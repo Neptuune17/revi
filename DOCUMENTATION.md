@@ -4,7 +4,7 @@ Révi est une appli de fiches de révision (cartes, Apprendre, Test, Associer) q
 
 Ce fichier sert à reprendre le projet plus tard, seul ou avec Claude : il décrit l'architecture, les données, les règles de chaque mode, la mise en ligne et le débogage.
 
-Version documentée : **1.5.0** (21 décembre 2026).
+Version documentée : **1.6.0** (24 décembre 2026).
 
 ---
 
@@ -58,6 +58,7 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
 | `js/ui.js` | Création d'éléments `h()`, `setChildren()`, `add()`, icônes SVG, toasts, dialogues (`confirmDialog`, `promptDialog`, `checklistDialog` avec intertitres, `choiceDialog` à choix unique), menus, contrôles segmentés, `diffText()` (lettres erronées en couleur). |
 | `js/version.js` | `APP_VERSION`. |
 | `js/news.js` | « Quoi de neuf » : liste `NEWS` des nouveautés par version, fenêtre affichée une fois après une mise à jour. |
+| `js/help.js` | Aide de chaque page : textes `HELP` (cinq points au plus par page) et fenêtre `helpDialog()`, ouverte par le « ? » de la barre du haut. |
 | `js/sample.js` | Série d'exemple (connecteurs logiques en anglais). |
 | `js/views/home.js` | Accueil : boutons des dossiers de premier niveau, séries sans dossier, recherche (séries, cartes et dossiers), menu « Trier », écran vide, bouton « Nouveau dossier ». Exporte `deckTile`, `folderTile`, `sortSets`, `sortFolders`, `sortControl`, `sortMode`, `newFolder`, `folderPath`, `pickFolder` (fenêtre « choisir un dossier »). |
 | `js/views/folder.js` | Page d'un dossier : fil d'Ariane, menu « Trier », sous-dossiers, séries, « Sous-dossier », « Nouvelle série » pré-rangée, « Ranger ici » (séries et dossiers existants), renommer, déplacer, supprimer. |
@@ -125,7 +126,7 @@ Chaque vue est une fonction `xxxView(ctx)` qui reçoit :
 
 - `ctx.main` : élément où dessiner ;
 - `ctx.params.id` : identifiant de la série dans l'adresse ;
-- `ctx.setHeader({ title, back, study, gate })` : barre du haut. `study: true` affiche une croix et masque les réglages ; `gate: true` n'affiche que le logo ;
+- `ctx.setHeader({ title, back, study, gate, help })` : barre du haut. `help` est le nom de la page dans `HELP` (`js/help.js`) et affiche le « ? » : chaque nouvelle page doit avoir le sien. `study: true` affiche une croix et masque les réglages ; `gate: true` n'affiche que le logo ;
 - `ctx.watch(render)` : appelle `render` maintenant et à chaque changement de données ;
 - `ctx.onCleanup(fn)` : appelée en quittant la vue (enregistrer la session, retirer les écouteurs clavier…) ;
 - `ctx.go(path)` : changer de page.
@@ -566,6 +567,7 @@ Le dossier `tests/` contient des scripts Playwright (Python) :
   - le service worker ;
   - le fonctionnement hors ligne.
 - `reviews.py` : rappels espacés (étalement d'une progression existante, intervalles, maximum par jour, séance, écritures Firestore différées) et « Quoi de neuf » après une vraie mise à jour du service worker.
+- `help.py` : ouvre le « ? » de chaque page et vérifie que l'aide est la bonne, sans effet sur la révision en cours.
 - `cloud_local.py` : vérifie avec le vrai SDK Firestore (sans serveur) la fusion des patchs, `increment`, `deleteField` et le cache après rechargement.
 - `cloud_smoke.py` : démarre l'appli avec une fausse configuration Firebase et vérifie le formulaire de connexion et les messages d'erreur.
 - `subfolders_cloud.py` : vérifie avec le vrai SDK Firestore (sans serveur) que les opérations sur les sous-dossiers donnent le bon résultat même quand les écritures arrivent en différé.
@@ -578,6 +580,7 @@ Pour les lancer, depuis le dossier du projet :
 pip install playwright && python3 -m playwright install chromium
 python3 tests/e2e.py
 python3 tests/reviews.py
+python3 tests/help.py
 python3 tests/subfolders_cloud.py
 python3 tests/gate_smoke.py
 ```
@@ -601,6 +604,9 @@ python3 tests/gate_smoke.py
 
 ## 12. Historique des versions
 
+- **1.6.0** (24 décembre 2026) : un « ? » sur chaque page.
+  - Dans la barre du haut, il ouvre une aide courte propre à la page, y compris la connexion et les modes d'étude. En Associer, il s'affiche avant et après la partie, pas pendant, car le chrono tourne.
+  - Quand une fenêtre est ouverte, les raccourcis clavier des modes d'étude n'agissent plus sur la page derrière.
 - **1.5.0** (21 décembre 2026) : rappels espacés et « Quoi de neuf ».
   - « À revoir aujourd'hui » sur l'accueil : les cartes maîtrisées reviennent après 1, 3, 7, 16, 35 puis 90 jours, toutes séries mélangées, en réponse écrite, avec un maximum par jour.
   - Les cartes déjà maîtrisées sont étalées sur plusieurs jours. Niveaux, compteurs et records conservés.

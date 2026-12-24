@@ -14,7 +14,7 @@ export function learnView(ctx) {
   const id = ctx.params.id;
   const set = store.getSet(id);
   if (!set) { ctx.go('/', { replace: true }); return; }
-  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Apprendre' });
+  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Apprendre', help: 'learn' });
 
   const opts = { types: 'both', answer: 'def', starred: false, roundSize: 7, ...ls.get('revi.opts.learn', {}) };
   const saveOpts = () => ls.set('revi.opts.learn', opts);

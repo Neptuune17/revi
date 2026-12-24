@@ -13,7 +13,7 @@ export function editorView(ctx) {
   if (id && !set) { add(ctx.main, h('div', { class: 'empty' }, h('h2', null, 'Série introuvable'), h('div', { class: 'actions' }, h('a', { class: 'btn btn-primary', href: '#/' }, 'Revenir à l’accueil')))); return; }
   const fromFolder = !set && ctx.query.folder ? store.canonicalFolder(ctx.query.folder) : '';
   const backPath = set ? `/set/${id}` : fromFolder ? folderPath(fromFolder) : '/';
-  ctx.setHeader({ title: set ? 'Modifier la série' : 'Nouvelle série', back: backPath });
+  ctx.setHeader({ title: set ? 'Modifier la série' : 'Nouvelle série', help: 'editor', back: backPath });
 
   let rows = set ? store.cardsOf(set).map((c) => ({ id: c.id, term: c.term, definition: c.definition }))
     : ctx.params.import ? [] : [{ term: '', definition: '' }, { term: '', definition: '' }, { term: '', definition: '' }];

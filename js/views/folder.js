@@ -13,7 +13,7 @@ export function folderView(ctx) {
   const render = () => {
     const f = store.getFolder(name);
     if (!f) {
-      ctx.setHeader({ back: parentPath(name) && store.getFolder(parentPath(name)) ? folderPath(store.getFolder(parentPath(name)).name) : '/', title: '' });
+      ctx.setHeader({ back: parentPath(name) && store.getFolder(parentPath(name)) ? folderPath(store.getFolder(parentPath(name)).name) : '/', title: '', help: 'folder' });
       setChildren(ctx.main, h('div', { class: 'empty' }, h('h2', null, 'Dossier introuvable'),
         h('p', null, 'Il a peut-être été renommé, déplacé ou supprimé sur un autre appareil.'),
         h('div', { class: 'actions' }, h('a', { class: 'btn btn-primary', href: '#/' }, 'Revenir à l’accueil'))));
@@ -23,7 +23,7 @@ export function folderView(ctx) {
     const ancestors = [];
     for (let p = f.parent ? store.getFolder(f.parent) : null; p; p = p.parent ? store.getFolder(p.parent) : null) ancestors.unshift(p);
     const parent = ancestors[ancestors.length - 1] || null;
-    ctx.setHeader({ back: parent ? folderPath(parent.name) : '/', title: '' });
+    ctx.setHeader({ back: parent ? folderPath(parent.name) : '/', title: '', help: 'folder' });
 
     const subs = sortFolders(f.children);
     const sets = sortSets(f.setIds.map((id) => [id, store.getSet(id)]).filter(([, s]) => s));

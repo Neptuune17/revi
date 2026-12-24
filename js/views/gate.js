@@ -5,7 +5,7 @@ import { getCloud } from '../main.js';
 import { loginForm } from './settings.js';
 
 export function gateView(ctx) {
-  ctx.setHeader({ gate: true });
+  ctx.setHeader({ gate: true, help: 'gate' });
   const s = store.state;
   const cloud = getCloud();
   add(ctx.main, h('div', { class: 'gate' },
@@ -18,7 +18,7 @@ export function gateView(ctx) {
 }
 
 export function deniedView(ctx) {
-  ctx.setHeader({ gate: true });
+  ctx.setHeader({ gate: true, help: 'denied' });
   const s = store.state;
   add(ctx.main, h('div', { class: 'gate' },
     h('h1', null, 'Ce compte n’a pas accès à Révi'),

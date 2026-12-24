@@ -6,6 +6,9 @@ import { ls } from './util.js';
 import { APP_VERSION } from './version.js';
 
 export const NEWS = [
+  { version: '1.6.0', items: [
+    { icon: 'help', title: 'Un « ? » sur chaque page', text: 'En haut à droite, il explique en quelques points comment utiliser la page, y compris dans les modes de révision.' },
+  ] },
   { version: '1.5.0', items: [
     { icon: 'review', title: 'À revoir aujourd’hui', text: 'Les cartes maîtrisées reviennent sur l’accueil avant que vous les oubliiez, toutes séries mélangées.' },
     { icon: 'learn', title: 'Des rappels de plus en plus espacés', text: 'Après 1 jour, puis 3, 7, 16, 35 et 90 jours. En cas d’erreur, la carte revient le lendemain.' },

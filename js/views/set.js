@@ -19,6 +19,7 @@ export function setView(ctx) {
   const render = () => {
     const set = store.getSet(id);
     if (!set) {
+      ctx.setHeader({ back: '/', title: '', help: 'set' });
       setChildren(ctx.main, h('div', { class: 'empty' }, h('h2', null, 'Série introuvable'),
         h('p', null, 'Elle a peut-être été supprimée sur un autre appareil.'),
         h('div', { class: 'actions' }, h('a', { class: 'btn btn-primary', href: '#/' }, 'Revenir à l’accueil'))));
@@ -26,7 +27,7 @@ export function setView(ctx) {
     }
     const folderName = folderKey(set.folder) ? store.canonicalFolder(set.folder) : '';
     const home = folderName ? folderPath(folderName) : '/';
-    ctx.setHeader({ back: home, title: '' });
+    ctx.setHeader({ back: home, title: '', help: 'set' });
     const cards = store.cardsOf(set);
     const statuses = cards.map((c) => store.statusOf(id, c.id));
     const count = [0, 1, 2].map((s) => statuses.filter((x) => x === s).length);

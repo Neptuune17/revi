@@ -44,7 +44,7 @@ export function matchView(ctx) {
   const id = ctx.params.id;
   const set = store.getSet(id);
   if (!set) { ctx.go('/', { replace: true }); return; }
-  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Associer' });
+  ctx.setHeader({ study: true, back: `/set/${id}`, title: 'Associer', help: 'match' });
   const all = store.cardsOf(set);
   let raf = null;
 
@@ -60,6 +60,7 @@ export function matchView(ctx) {
   function setPlaying(on) {
     stopLayout(); stopLayout = () => {};
     ctx.main.classList.toggle('match-play', on);
+    ctx.setHeader({ help: on ? null : 'match' }); // pas d'aide pendant la partie : le chrono tourne
   }
 
   function recentTimes() {

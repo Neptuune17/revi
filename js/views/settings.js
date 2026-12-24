@@ -10,7 +10,7 @@ const isStandalone = () => matchMedia('(display-mode: standalone)').matches || n
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function settingsView(ctx) {
-  ctx.setHeader({ back: '/', title: 'Réglages' });
+  ctx.setHeader({ back: '/', title: 'Réglages', help: 'settings' });
   const account = h('div', { class: 'panel' });
   const install = h('div', { class: 'panel' });
   const diag = h('pre', { class: 'diag' });
