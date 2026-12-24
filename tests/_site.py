@@ -1,5 +1,5 @@
 """Sert une copie de l'appli avec un config.js choisi, pour tester sans toucher au vrai projet Firebase."""
-import os, shutil, tempfile, threading, functools
+import os, re, shutil, tempfile, threading, functools
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -8,6 +8,12 @@ FAKE_FIREBASE = '{ apiKey: "AIzaFakeKeyForTest000000000000000000", authDomain: "
 
 def config_cloud(require_login=False):
     return f"window.REVI_CONFIG = {{ requireLogin: {'true' if require_login else 'false'}, firebase: {FAKE_FIREBASE} }};"
+
+def cut_server(ctx):
+    """Coupe l'accès aux serveurs de Google pour toutes les pages de ce contexte, comme un appareil hors ligne.
+    À appeler avant d'ouvrir une page. Sans cette coupure, le serveur répond pour un projet qui n'existe pas : Firestore se
+    reconnecte en boucle sans se déclarer hors ligne, et l'appli ne reçoit jamais de données."""
+    ctx.route(re.compile(r"^https://[^/]*\.googleapis\.com/"), lambda route: route.abort("internetdisconnected"))
 
 class _Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

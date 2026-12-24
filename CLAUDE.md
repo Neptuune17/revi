@@ -38,7 +38,7 @@ python3 tests/cloud_smoke.py                   # connexion, messages d'erreur
 python3 tests/gate_smoke.py                    # connexion obligatoire, compte refusé
 ```
 
-Les tests servent une copie avec leur propre `config.js` : ils ne touchent jamais au vrai projet. Dans un environnement où Playwright et Chromium sont déjà installés, sauter la deuxième ligne. Aucune CI : les lancer avant de pousser.
+Les tests servent une copie avec leur propre `config.js` : ils ne touchent jamais au vrai projet. `cloud_local.py` et `subfolders_cloud.py` coupent eux-mêmes l'accès à Google (`cut_server` dans `_site.py`) : même résultat avec ou sans internet. Dans un environnement où Playwright et Chromium sont déjà installés, sauter la deuxième ligne. Aucune CI : les lancer avant de pousser.
 
 ## Publier
 
