@@ -8,6 +8,8 @@ Ce fichier et la doc humaine portent les mêmes informations : ici en condensé,
 
 ## À chaque modification de l'app : mettre la doc à jour
 
+**À chaque push, la doc du dépôt doit être à jour** (demande de Clément, 27/12/2026). Avant de pousser, relire ce fichier et ceux du tableau ci-dessous, et corriger ce que le changement rend faux.
+
 À faire **dans la même PR que le code, sans que Clément le demande** :
 
 1. Mettre à jour **ce fichier** et **la doc humaine** : les deux doivent toujours dire la même chose.
