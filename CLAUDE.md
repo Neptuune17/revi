@@ -8,6 +8,8 @@ Ce fichier et la doc humaine portent les mêmes informations : ici en condensé,
 
 ## À chaque modification de l'app : mettre la doc à jour
 
+**À chaque push, la doc du dépôt doit être à jour** (demande de Clément, 27/12/2026). Avant de pousser, relire ce fichier et ceux du tableau ci-dessous, et corriger ce que le changement rend faux.
+
 À faire **dans la même PR que le code, sans que Clément le demande** :
 
 1. Mettre à jour **ce fichier** et **la doc humaine** : les deux doivent toujours dire la même chose.
@@ -38,7 +40,7 @@ python3 tests/cloud_smoke.py                   # connexion, messages d'erreur
 python3 tests/gate_smoke.py                    # connexion obligatoire, compte refusé
 ```
 
-Les tests servent une copie avec leur propre `config.js` : ils ne touchent jamais au vrai projet. `cloud_local.py` et `subfolders_cloud.py` coupent eux-mêmes l'accès à Google (`cut_server` dans `_site.py`) : même résultat avec ou sans internet. Dans un environnement où Playwright et Chromium sont déjà installés, sauter la deuxième ligne. Aucune CI : les lancer avant de pousser.
+Les tests servent une copie avec leur propre `config.js` : ils ne touchent jamais au vrai projet. `cloud_local.py` et `subfolders_cloud.py` coupent eux-mêmes l'accès à Google (`cut_server` dans `_site.py`) : même résultat avec ou sans internet. Environnement de Claude : Chromium est déjà là, mais pas toujours le module Python ; remplacer la deuxième ligne par `pip install playwright==X`, X étant la version donnée par `playwright --version`. Aucune CI : les lancer avant de pousser.
 
 ## Publier
 
