@@ -37,7 +37,7 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
   - sans compte : tout est dans le `localStorage` de l'appareil ;
   - avec compte : Cloud Firestore, avec cache hors ligne (IndexedDB). Les modifications faites hors ligne partent au retour du réseau.
 - **Synchronisation optionnelle** : tant que `config.js` contient `firebase: null`, l'appli fonctionne sans compte.
-- **Connexion obligatoire (option)** : avec `requireLogin: true` dans `config.js`, l'appli n'affiche que l'écran de connexion tant qu'on n'est pas connecté (voir 7.1).
+- **Connexion obligatoire (option)** : avec `requireLogin: true` dans `config.js`, l'appli n'affiche que l'écran de connexion tant qu'on n'est pas connecté (voir 7.1). **C'est le cas de l'appli en ligne** : sans compte autorisé, on ne peut pas l'utiliser.
 - **Langue de l'interface** : français. Thème clair / sombre / automatique.
 
 ---
@@ -576,7 +576,7 @@ Le dossier `tests/` contient des scripts Playwright (Python) :
 
 `cloud_local.py` et `subfolders_cloud.py` coupent eux-mêmes l'accès aux serveurs de Google (`cut_server` dans `_site.py`) : ils donnent donc le même résultat avec ou sans internet. Sans cette coupure, Google répond, mais le projet de test n'existe pas : Firestore se reconnecte en boucle sans se déclarer hors ligne, et les tests échouent faute de données. Ce cas ne concerne pas l'appli en ligne, dont le projet existe.
 
-Pour les lancer, depuis le dossier du projet :
+Pour les lancer, depuis le dossier du projet (dans l'environnement de Claude, Chromium est déjà là : installer seulement `playwright`, à la version donnée par `playwright --version`, sans `playwright install`) :
 
 ```bash
 pip install playwright && python3 -m playwright install chromium
