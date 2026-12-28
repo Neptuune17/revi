@@ -284,7 +284,7 @@ Toute écriture est un objet imbriqué, fusionné en profondeur dans le document
 
 ### 5.2 Sécurité
 
-**Ce qui est public** (dépôt GitHub et site en ligne) : le code, la configuration Firebase de `config.js` et la série d'exemple. La configuration Firebase n'est pas secrète : elle identifie le projet, sans donner accès aux données. Aucune donnée d'utilisateur n'est dans le code. Les commits GitHub sont signés avec l'adresse anonyme `@users.noreply.github.com`.
+**Ce qui est public** (dépôt GitHub et site en ligne) : le code, la configuration Firebase de `config.js` et la série d'exemple. La configuration Firebase n'est pas secrète : elle identifie le projet, sans donner accès aux données. Aucune donnée d'utilisateur n'est dans le code. Les commits GitHub portent une adresse anonyme : `@users.noreply.github.com`, ou `noreply@anthropic.com` pour ceux de Claude.
 
 **Ce qui protège les données** : les règles Firestore. Chaque utilisateur ne lit et n'écrit que sous `users/{son uid}`, et tout le reste est refusé.
 
@@ -505,7 +505,7 @@ Pour mettre à jour : changer la version (section 9), puis « Upload files » à
 
 ## 9. Publier une nouvelle version
 
-1. Modifier le code, et mettre à jour dans la même pull request cette documentation et `CLAUDE.md`.
+1. Modifier le code, et mettre à jour dans la même pull request cette documentation et `CLAUDE.md`. À chaque push, relire **en entier** toute la doc du dépôt, la comparer au code et corriger ce qui n'est plus juste.
 2. Changer la version aux **deux** endroits (ex. `1.0.0` devient `1.0.1`) :
    - `js/version.js` : `APP_VERSION` ;
    - `sw.js` : `CACHE_VERSION`.

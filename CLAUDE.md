@@ -8,7 +8,7 @@ Ce fichier et la doc humaine portent les mêmes informations : ici en condensé,
 
 ## À chaque modification de l'app : mettre la doc à jour
 
-**À chaque push, la doc du dépôt doit être à jour** (demande de Clément, 27/12/2026). Avant de pousser, relire ce fichier et ceux du tableau ci-dessous, et corriger ce que le changement rend faux.
+**À chaque push, la doc du dépôt doit être à jour** (demande de Clément, 27/12/2026). Relire **en entier toute la doc du dépôt** (ce fichier et tous les autres fichiers de doc), pas seulement les passages liés au changement, la comparer au code et corriger tout ce qui n'est plus juste (demande de Clément, 28/12/2026). Le faire avant de pousser, puis vérifier après le push que GitHub est à jour. Dire dans la PR que la relecture est faite, et ce qu'elle a corrigé.
 
 À faire **dans la même PR que le code, sans que Clément le demande** :
 
@@ -78,7 +78,7 @@ Toute lecture ou écriture passe par `store`. Les modes d'étude lisent la séri
 - **Test** : met à jour `ok`/`ko`, pas les niveaux. **Associer** : 6 paires au plus, 1 s de pénalité par erreur, sans défilement.
 - **Correction stricte** (voulue depuis 1.4.0) : lettres et accents exacts. Ignorés : casse, ponctuation, apostrophes, espaces, contenu entre parenthèses. Variantes séparées par `,` `;` `/` hors parenthèses. Ne pas réintroduire de tolérance aux fautes ; « En fait, j'avais juste » reste proposé.
 - **Voix** : si l'appareil n'a pas de voix pour la langue, ne rien lire et le dire. iPhone : `unlockSpeech()` au premier toucher.
-- **Import** : tabulations, « - », « : », « ; », « , » détectés dans cet ordre (§6).
+- **Import** : une seule ligne avec des « ; » (cartes séparées par « ; »), tabulations, « - », « : », « ; », « , » détectés dans cet ordre (§6).
 
 ## Sécurité
 
