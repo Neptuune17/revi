@@ -55,6 +55,7 @@ Les tests servent une copie avec leur propre `config.js` : ils ne touchent jamai
 - `js/main.js` : démarrage, routeur par ancre, connexion, service worker. `js/store.js` : magasin central et `LocalBackend`. `js/cloud.js` : `CloudBackend` (Firestore), chargé seulement si configuré.
 - `js/util.js` : patchs, correction (`grade`, `answerDiff`), import de texte, voix. `js/ui.js` : `h()`, `add()`, `setChildren()`, dialogues, icônes.
 - `js/views/*.js` : une vue par écran, `xxxView(ctx)` avec `ctx.main`, `params`, `setHeader`, `watch`, `onCleanup`, `go`.
+- `js/views/data.js` : page « Vos données » (`#/donnees`), depuis Réglages et l'écran de connexion ; seule page lisible sans être connecté (`route()` dans `main.js`). Textes à garder exacts : les relire à chaque changement du stockage, de l'accès, de la sauvegarde ou de la suppression. Base à Paris, connexion gérée par Google aux États-Unis, copie locale gardée après la déconnexion. Ne pas y parler de l'accès du propriétaire (choix de Clément), ni écrire que personne d'autre ne peut voir les données.
 - `js/help.js` : textes du « ? » de chaque page, cinq points au plus. Nouvelle page : une entrée dans `HELP` et `help` dans `setHeader`. Masqué pendant une partie d'Associer (chrono).
 - `config.js` : `firebase`, `requireLogin` (activé), `allowSignup`. `vendor/firebase.js` : SDK regroupé, à reconstruire avec esbuild (§9), jamais à modifier à la main.
 - Aucune dépendance chargée depuis un CDN : polices, icônes et SDK sont dans le dépôt.

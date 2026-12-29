@@ -14,7 +14,8 @@ export function gateView(ctx) {
     h('p', { class: 'muted' }, 'Connectez-vous pour retrouver vos séries et vos résultats, synchronisés entre vos appareils.'),
     !s.online ? h('p', { class: 'small', style: { color: 'var(--red)' } }, 'Vous êtes hors ligne. Une connexion internet est nécessaire pour se connecter la première fois sur cet appareil.') : null,
     s.cloudError && !cloud ? h('p', { class: 'small', style: { color: 'var(--red)' } }, s.cloudError) : null,
-    h('div', { class: 'panel stack' }, loginForm({ intro: false }))));
+    h('div', { class: 'panel stack' }, loginForm({ intro: false })),
+    h('a', { class: 'data-link', href: '#/donnees' }, 'Où sont stockées mes données\u00a0?')));
 }
 
 export function deniedView(ctx) {

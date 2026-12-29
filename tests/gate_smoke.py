@@ -26,6 +26,15 @@ with sync_playwright() as p:
     for path in ["#/new", "#/settings", "#/import", "#/set/abc/learn"]:
         page.goto(URL + path); page.wait_for_timeout(400)
         check("Continuer avec Google" in page.inner_text("main") and page.locator(".card-row, .mode, .deck").count() == 0, f"{path} reste bloqué sans connexion")
+    # « Vos données » se lit avant de se connecter, sans rien ouvrir d'autre
+    page.goto(URL + "#/"); page.wait_for_timeout(300)
+    page.get_by_role("link", name="Où sont stockées mes données").click(); page.wait_for_timeout(300)
+    main = page.inner_text("main")
+    check("Où sont-elles" in main and "Paris" in main, "« Vos données » s'ouvre depuis l'écran de connexion")
+    check(page.locator("a[href='#/settings']").count() == 0 and page.locator("dialog").count() == 0, "« Vos données » sans connexion : ni lien vers les réglages, ni « Quoi de neuf »")
+    page.screenshot(path=f"{SHOTS}/g-data.png", full_page=True)
+    page.get_by_role("link", name="Retour").click(); page.wait_for_timeout(300)
+    check("Continuer avec Google" in page.inner_text("main"), "retour à l'écran de connexion")
     # Simulation d'un compte refusé par les règles Firestore
     page.evaluate("revi.store.set({ user: { uid: 'u1', email: 'inconnu@exemple.fr' }, accessDenied: true, ready: true })")
     page.wait_for_timeout(300)

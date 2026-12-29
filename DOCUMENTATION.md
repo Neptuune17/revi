@@ -4,7 +4,7 @@ Révi est une appli de fiches de révision (cartes, Apprendre, Test, Associer) q
 
 Ce fichier sert à reprendre le projet plus tard, seul ou avec Claude : il décrit l'architecture, les données, les règles de chaque mode, la mise en ligne et le débogage.
 
-Version documentée : **1.6.0** (24 décembre 2026).
+Version documentée : **1.7.0** (29 décembre 2026).
 
 ---
 
@@ -70,6 +70,7 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
 | `js/views/test.js` | Mode Test. |
 | `js/views/match.js` | Mode Associer (grille plein écran, police ajustée à chaque tuile). |
 | `js/views/settings.js` | Réglages : compte, thème, installation, sauvegarde, diagnostic. Exporte aussi `loginForm()`. |
+| `js/views/data.js` | Page « Vos données » (`dataView`), lisible aussi sans être connecté. |
 | `js/views/gate.js` | Écran de connexion obligatoire (`gateView`) et écran « compte refusé » (`deniedView`). |
 | `vendor/firebase.js` | SDK Firebase 13.0.0 (app, auth, firestore) regroupé en un seul fichier. |
 | `fonts/` | Atkinson Hyperlegible Next (texte) et Kalam (annotations « stylo »). Licence SIL OFL. |
@@ -101,7 +102,7 @@ Après une modification du code, avant de remettre l'appli en ligne : **changer 
 
 Deux écrans passent avant toutes les routes (`route()` dans `main.js`) :
 - **compte refusé** (`deniedView`) : un compte est connecté mais Firestore refuse ses lectures (`permission-denied`, `state.accessDenied`). L'écran propose de se déconnecter ;
-- **connexion obligatoire** (`gateView`) : `requireLogin` est activé et personne n'est connecté.
+- **connexion obligatoire** (`gateView`) : `requireLogin` est activé et personne n'est connecté. Seule exception : la page « Vos données » (`#/donnees`), ouverte depuis l'écran de connexion.
 
 Le routeur se relance de lui-même quand l'un de ces deux états change (connexion, déconnexion, refus).
 
@@ -121,6 +122,7 @@ Navigation par le hash de l'adresse (`#/...`), donc aucune configuration serveur
 | `#/new?folder=<chemin>` | Nouvelle série pré-rangée dans un dossier |
 | `#/review` | Rappels du jour, toutes séries confondues |
 | `#/settings` | Réglages |
+| `#/donnees` | Vos données |
 
 Chaque vue est une fonction `xxxView(ctx)` qui reçoit :
 
@@ -262,6 +264,7 @@ Toute écriture est un objet imbriqué, fusionné en profondeur dans le document
 
 ### 4.5 Firestore
 
+- La base est à Paris.
 - Chemins : `users/{uid}/sets/{setId}`, `users/{uid}/progress/{setId}` et `users/{uid}/folders/{folderId}`. Les règles existantes couvrent déjà les dossiers : rien à changer dans la console.
 - Règles (`firestore.rules`) : chaque utilisateur ne lit et n'écrit que sous `users/{son uid}`, et seulement si son UID est dans la liste (section 5.2).
 - Cache hors ligne : `persistentLocalCache` avec gestion multi-onglets. Si IndexedDB est indisponible, l'appli bascule sur un cache en mémoire.
@@ -319,6 +322,10 @@ service cloud.firestore {
 - aucun service tiers en dehors de Firebase, aucun pisteur ;
 - la connexion par Google bénéficie de la validation en deux étapes du compte Google ;
 - un inconnu qui se crée un compte ne peut ni lire ni écrire, grâce à la liste d'UID.
+
+### 5.3 La page « Vos données »
+
+Elle résume cette section pour les utilisateurs, en six réponses (`js/views/data.js`). **Ses textes doivent rester exacts** : les relire à chaque changement du stockage, de l'accès, de la sauvegarde ou de la suppression. Deux points faciles à oublier : la base est à Paris, mais la connexion est [gérée par Google aux États-Unis](https://firebase.google.com/support/privacy) ; et la déconnexion laisse la copie locale dans le navigateur.
 
 ---
 
@@ -571,7 +578,7 @@ Le dossier `tests/` contient des scripts Playwright (Python) :
 - `cloud_local.py` : vérifie avec le vrai SDK Firestore (sans serveur) la fusion des patchs, `increment`, `deleteField` et le cache après rechargement.
 - `cloud_smoke.py` : démarre l'appli avec une fausse configuration Firebase et vérifie le formulaire de connexion et les messages d'erreur.
 - `subfolders_cloud.py` : vérifie avec le vrai SDK Firestore (sans serveur) que les opérations sur les sous-dossiers donnent le bon résultat même quand les écritures arrivent en différé.
-- `gate_smoke.py` : vérifie la connexion obligatoire (toutes les pages bloquées, pas de « Créer un compte »), l'écran « compte refusé » et le message hors ligne.
+- `gate_smoke.py` : vérifie la connexion obligatoire (toutes les pages bloquées sauf « Vos données », pas de « Créer un compte »), l'écran « compte refusé » et le message hors ligne.
 - `_site.py` : utilitaire commun. Chaque test sert lui-même une copie de l'appli avec son propre `config.js`, sans jamais toucher au vrai projet Firebase.
 
 `cloud_local.py` et `subfolders_cloud.py` coupent eux-mêmes l'accès aux serveurs de Google (`cut_server` dans `_site.py`) : ils donnent donc le même résultat avec ou sans internet. Sans cette coupure, Google répond, mais le projet de test n'existe pas : Firestore se reconnecte en boucle sans se déclarer hors ligne, et les tests échouent faute de données. Ce cas ne concerne pas l'appli en ligne, dont le projet existe.
@@ -608,6 +615,9 @@ python3 tests/gate_smoke.py
 
 ## 12. Historique des versions
 
+- **1.7.0** (29 décembre 2026) : page « Vos données ».
+  - Elle dit où les données sont enregistrées, ce que Révi garde, qui peut les voir, comment les récupérer et les supprimer. Accès depuis les Réglages et depuis l'écran de connexion.
+  - Le bas des Réglages n'affiche plus que la version : la phrase « dans votre propre projet Firebase » était fausse pour les autres utilisateurs.
 - **1.6.0** (24 décembre 2026) : un « ? » sur chaque page.
   - Dans la barre du haut, il ouvre une aide courte propre à la page, y compris la connexion et les modes d'étude. En Associer, il s'affiche avant et après la partie, pas pendant, car le chrono tourne.
   - Quand une fenêtre est ouverte, les raccourcis clavier des modes d'étude n'agissent plus sur la page derrière.

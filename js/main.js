@@ -12,6 +12,7 @@ import { learnView } from './views/learn.js';
 import { testView } from './views/test.js';
 import { matchView } from './views/match.js';
 import { settingsView } from './views/settings.js';
+import { dataView } from './views/data.js';
 import { gateView, deniedView } from './views/gate.js';
 import { folderView } from './views/folder.js';
 import { reviewView } from './views/review.js';
@@ -90,6 +91,7 @@ const routes = [
   [/^\/new$/, editorView],
   [/^\/import$/, editorView, { import: true }],
   [/^\/settings$/, settingsView],
+  [/^\/donnees$/, dataView],
   [/^\/review$/, reviewView],
   [/^\/folder\/(.+)$/, folderView],
   [/^\/set\/([A-Za-z0-9_-]+)$/, setView],
@@ -125,7 +127,9 @@ function route() {
   waitingReady = false;
   lastGate = gateKey();
   // Compte connecté mais refusé par les règles Firestore, ou connexion obligatoire (config.js > requireLogin).
-  const gate = store.state.accessDenied ? deniedView : (store.state.requireLogin && !store.state.user) ? gateView : null;
+  // « Vos données » se lit sans être connecté.
+  const locked = store.state.requireLogin && !store.state.user;
+  const gate = store.state.accessDenied ? deniedView : locked && path !== '/donnees' ? gateView : null;
   const match = gate ? [null, gate] : routes.find(([re]) => re.test(path));
   if (!match) { go('/', { replace: true }); return; }
   const [re, view, extra] = match;
@@ -147,7 +151,7 @@ function route() {
     },
   };
   renderHeader();
-  try { view(ctx); if (!gate && !header.study) showNewsOnce(); }
+  try { view(ctx); if (!gate && !locked && !header.study) showNewsOnce(); }
   catch (e) {
     logError(e, 'view ' + path);
     setChildren(main, h('div', { class: 'empty' }, h('h2', null, 'Cette page n’a pas pu s’afficher'),

@@ -6,6 +6,9 @@ import { ls } from './util.js';
 import { APP_VERSION } from './version.js';
 
 export const NEWS = [
+  { version: '1.7.0', items: [
+    { icon: 'cloud', title: 'Où sont vos données ?', text: 'Dans Réglages, « Vos données » dit où elles sont enregistrées, qui les voit, comment les récupérer et les supprimer.' },
+  ] },
   { version: '1.6.0', items: [
     { icon: 'help', title: 'Un « ? » sur chaque page', text: 'En haut à droite, il explique en quelques points comment utiliser la page, y compris dans les modes de révision.' },
   ] },
