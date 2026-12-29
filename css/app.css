@@ -639,3 +639,15 @@ dialog.modal .btns { display: flex; justify-content: flex-end; gap: 10px; margin
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .flip { transition: none; }
 }
+
+/* ---------- « Vos données » ---------- */
+.data-page { max-width: 640px; }
+.data-page h2 { margin: 0; font-size: 1.125rem; }
+.data-page p { margin: 0; }
+.data-map { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; }
+.data-map > span { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; background: var(--paper-2); }
+.data-map > .on { background: var(--pen); color: var(--pen-ink); }
+.data-map > i { border-top: 2px dashed var(--pen); }
+.data-map p { display: flex; flex-direction: column; line-height: 1.3; }
+.data-map p { width: 52px; white-space: nowrap; } .data-map p:nth-last-child(2) { grid-column: 1; } .data-map p:last-child { grid-column: 3; align-items: flex-end; }
+.data-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; font-weight: 600; text-underline-offset: 3px; color: var(--pen); }

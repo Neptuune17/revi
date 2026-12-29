@@ -71,12 +71,17 @@ export const HELP = {
     ['Compte', 'La ligne d’état dit si tout est synchronisé. Hors ligne, vos modifications partent au retour du réseau.'],
     ['Installer l’appli', 'Pour ouvrir Révi depuis une icône, comme les autres applis.'],
     ['Sauvegarde', '« Exporter » crée un fichier avec vos séries et votre progression. « Importer » ajoute ses séries à celles déjà présentes.'],
+    ['Vos données', 'Où elles sont enregistrées, qui les voit et comment les récupérer.'],
     ['En cas de problème', '« Copier le rapport », dans Diagnostic, rassemble les informations utiles pour trouver la panne.'],
+  ] },
+  data: { title: 'Vos données', items: [
+    ['Ce que dit cette page', 'Où vos données sont enregistrées, ce que Révi garde, qui peut les voir, comment les récupérer et les supprimer.'],
+    ['La retrouver', 'Elle s’ouvre depuis Réglages, « Vos données », et depuis l’écran de connexion.'],
   ] },
 };
 
 /** Espaces insécables : ni guillemet ni ponctuation seuls en début de ligne. */
-const glue = (t) => t.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');
+export const glue = (t) => t.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');
 
 /** Ouvre l'aide d'une page, puis rend le curseur au champ en cours de saisie. */
 export async function helpDialog(page) {

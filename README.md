@@ -16,6 +16,8 @@ Appli de fiches de révision pour téléphone et ordinateur. Elle marche hors li
 
 Un « ? » en haut de chaque page explique comment l'utiliser.
 
+La page « Vos données » dit où les données sont enregistrées, qui les voit, comment les récupérer et les supprimer. Elle s'ouvre depuis les Réglages, et depuis l'écran de connexion sans avoir à se connecter.
+
 Les séries se rangent dans des dossiers et sous-dossiers. On peut importer du texte (export Quizlet, tableur) ou un fichier JSON.
 
 ## Pour commencer

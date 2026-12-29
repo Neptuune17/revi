@@ -16,7 +16,7 @@ DATA = """() => {
   const cards = Object.fromEntries(Array.from({ length: 8 }, (_, i) => ['c' + i, { term: 'terme ' + i, definition: 'réponse ' + i, order: i, starred: false }]));
   localStorage.setItem('revi.data.v1', JSON.stringify({ folders: { f1: { name: 'Allemand' } }, sets: { sA: { title: 'Verbes', folder: 'Allemand', cards, createdAt: 1, updatedAt: 1 } }, progress: {} }));
 }"""
-PAGES = [("#/", "home"), ("#/new", "editor"), ("#/import", "editor"), ("#/settings", "settings"), ("#/review", "review"), ("#/folder/Allemand", "folder"),
+PAGES = [("#/", "home"), ("#/new", "editor"), ("#/import", "editor"), ("#/settings", "settings"), ("#/donnees", "data"), ("#/review", "review"), ("#/folder/Allemand", "folder"),
          ("#/folder/Absent", "folder"), ("#/set/sA", "set"), ("#/set/absent", "set"), ("#/set/sA/edit", "editor"), ("#/set/sA/cards", "cards"),
          ("#/set/sA/learn", "learn"), ("#/set/sA/test", "test"), ("#/set/sA/match", "match")]
 HELP = "import('./js/help.js').then(m => Object.fromEntries(Object.entries(m.HELP).map(([k, v]) => [k, [v.title, v.items.length]])))"

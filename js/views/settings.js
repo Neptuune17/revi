@@ -23,6 +23,9 @@ export function settingsView(ctx) {
         segmented([['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']], ls.get('revi.theme', 'auto'), (v) => applyTheme(v), 'Thème')))),
     block('Installer l’appli', install),
     block('Sauvegarde', backupPanel()),
+    block('Vos données', h('div', { class: 'panel' },
+      h('p', { class: 'muted' }, 'Où elles sont enregistrées, qui les voit, comment les récupérer.'),
+      h('div', null, h('a', { class: 'btn', href: '#/donnees' }, 'En savoir plus')))),
     block('Nouveautés', h('div', { class: 'panel' },
       h('p', { class: 'muted' }, 'Ce que les dernières mises à jour ont apporté.'),
       h('div', null, h('button', { class: 'btn', onclick: () => newsDialog() }, icon('starFill', 20), 'Voir les nouveautés')))),
@@ -32,8 +35,7 @@ export function settingsView(ctx) {
       h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: async () => toast((await copyText(report())) ? 'Rapport copié.' : 'Copie impossible : sélectionnez le texte à la main.') }, icon('copy', 20), 'Copier le rapport'),
         h('button', { class: 'btn btn-ghost', onclick: () => { clearErrors(); renderDiag(); toast('Journal effacé.'); } }, 'Effacer le journal')))),
-    h('p', { class: 'small muted', style: { marginTop: '28px' } },
-      `Révi ${APP_VERSION}. Vos données sont enregistrées sur cet appareil et, si vous êtes connecté, dans votre propre projet Firebase.`));
+    h('p', { class: 'small muted', style: { marginTop: '28px' } }, `Révi ${APP_VERSION}`));
 
   let sig = '';
   const render = () => {
